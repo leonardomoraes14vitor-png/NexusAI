@@ -1,0 +1,664 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexusAI | Dashboard</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #0b1020;
+            color: #f1f5f9;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: #10172a;
+            border-right: 1px solid #202b42;
+            padding: 28px 18px;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            font-size: 25px;
+            font-weight: bold;
+            color: #a594ff;
+            margin-bottom: 8px;
+        }
+
+        .brand span {
+            color: white;
+        }
+
+        .brand-description {
+            color: #78849e;
+            font-size: 12px;
+            margin-bottom: 40px;
+        }
+
+        .menu-title {
+            color: #69758f;
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            margin-bottom: 14px;
+        }
+
+        .menu-item {
+            display: block;
+            width: 100%;
+            padding: 13px;
+            margin-bottom: 7px;
+            border: none;
+            border-radius: 9px;
+            background: transparent;
+            color: #aab5ca;
+            text-align: left;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .menu-item:hover {
+            background: #1c2740;
+        }
+
+        .menu-item.active {
+            background: #29264b;
+            color: #b5a5ff;
+        }
+
+        .sidebar-footer {
+            margin-top: 45px;
+            padding-top: 20px;
+            border-top: 1px solid #202b42;
+            color: #78849e;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        .main {
+            flex: 1;
+            padding: 35px;
+            max-width: 1500px;
+            margin: auto;
+            width: 100%;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 45px;
+        }
+
+        .topbar p {
+            color: #aab5ca;
+            font-size: 14px;
+        }
+
+        .status {
+            background: #12352e;
+            color: #63d6a1;
+            padding: 9px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .page-title {
+            font-size: 27px;
+            margin-bottom: 10px;
+        }
+
+        .page-subtitle {
+            color: #8794ad;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: #151e32;
+            border: 1px solid #293650;
+            border-radius: 14px;
+            padding: 22px;
+        }
+
+        .stat-icon {
+            font-size: 23px;
+            margin-bottom: 18px;
+        }
+
+        .stat-number {
+            font-size: 29px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            color: #8794ad;
+            font-size: 13px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 20px;
+        }
+
+        .panel {
+            background: #151e32;
+            border: 1px solid #293650;
+            border-radius: 14px;
+            padding: 23px;
+        }
+
+        .panel h3 {
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+
+        .activity {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 15px 0;
+            border-bottom: 1px solid #293650;
+        }
+
+        .activity:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 39px;
+            height: 39px;
+            border-radius: 10px;
+            background: #29264b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .activity-info {
+            flex: 1;
+        }
+
+        .activity-info strong {
+            font-size: 13px;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .activity-info span {
+            font-size: 12px;
+            color: #8794ad;
+        }
+
+        .tag {
+            color: #63d6a1;
+            background: #12352e;
+            padding: 6px 9px;
+            border-radius: 15px;
+            font-size: 11px;
+        }
+
+        .quick-link {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: #1b2740;
+            border: 1px solid #293650;
+            border-radius: 10px;
+            color: #dbe4f3;
+            text-align: left;
+            margin-bottom: 12px;
+            cursor: pointer;
+        }
+
+        .quick-link:hover {
+            border-color: #927dff;
+        }
+
+        .footer {
+            text-align: center;
+            color: #68758e;
+            font-size: 12px;
+            margin-top: 40px;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @media(max-width: 1050px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 750px) {
+            .layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 18px;
+            }
+
+            .brand-description,
+            .menu-title,
+            .sidebar-footer {
+                display: none;
+            }
+
+            .brand {
+                margin-bottom: 15px;
+            }
+
+            .menu-item {
+                display: inline-block;
+                width: auto;
+                margin-right: 5px;
+            }
+
+            .main {
+                padding: 22px 15px;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width: 430px) {
+            .stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+
+        <div class="brand">Nexus<span>AI</span></div>
+        <div class="brand-description">Inteligência em documentos</div>
+
+        <div class="menu-title">PLATAFORMA</div>
+
+        <button class="menu-item active" id="menuDashboard"
+                onclick="abrirPagina('dashboard')">
+            ◈ Visão geral
+        </button>
+
+        <button class="menu-item" onclick="abrirPagina('pesquisa')">
+            ◉ Chat inteligente
+        </button>
+
+        <button class="menu-item" onclick="abrirPagina('documentos')">
+            ▤ Documentos
+        </button>
+
+        <div class="sidebar-footer">
+            NexusAI<br>
+            Plataforma demonstrativa<br>
+            Versão 1.0
+        </div>
+
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <p>Ambiente de conhecimento</p>
+            <div class="status">● Sistema online</div>
+        </header>
+
+        <section class="page active" id="paginaDashboard">
+
+            <h1 class="page-title">Visão geral</h1>
+
+            <p class="page-subtitle">
+                Acompanhe as informações da sua plataforma.
+            </p>
+
+            <div class="stats">
+
+                <div class="stat-card">
+                    <div class="stat-icon">▤</div>
+                    <div class="stat-number" id="totalDocumentos">...</div>
+                    <div class="stat-label">Documentos cadastrados</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">◈</div>
+                    <div class="stat-number">—</div>
+                    <div class="stat-label">Perguntas realizadas</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">⌁</div>
+                    <div class="stat-number">—</div>
+                    <div class="stat-label">Atividades registradas</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">✦</div>
+                    <div class="stat-number">Em evolução</div>
+                    <div class="stat-label">Integração com IA</div>
+                </div>
+
+            </div>
+
+            <div class="dashboard-grid">
+
+                <div class="panel">
+
+                    <h3>Atividade recente</h3>
+
+                    <div class="activity">
+                        <div class="activity-icon">▤</div>
+                        <div class="activity-info">
+                            <strong>Gerenciamento de documentos</strong>
+                            <span>Consulte os arquivos cadastrados.</span>
+                        </div>
+                        <span class="tag">Disponível</span>
+                    </div>
+
+                    <div class="activity">
+                        <div class="activity-icon">◈</div>
+                        <div class="activity-info">
+                            <strong>Pesquisa documental</strong>
+                            <span>Pesquise informações nos PDFs.</span>
+                        </div>
+                        <span class="tag">Disponível</span>
+                    </div>
+
+                    <div class="activity">
+                        <div class="activity-icon">✦</div>
+                        <div class="activity-info">
+                            <strong>Inteligência artificial</strong>
+                            <span>Integração planejada para próxima etapa.</span>
+                        </div>
+                        <span class="tag">Planejado</span>
+                    </div>
+
+                </div>
+
+                <div class="panel">
+
+                    <h3>Acesso rápido</h3>
+
+                    <button class="quick-link"
+                            onclick="abrirPagina('pesquisa')">
+                        ◈ Abrir pesquisa inteligente →
+                    </button>
+
+                    <button class="quick-link"
+                            onclick="abrirPagina('documentos')">
+                        ▤ Consultar documentos →
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="page" id="paginaPesquisa">
+
+            <h1 class="page-title">Pesquisa inteligente</h1>
+            <p class="page-subtitle">
+                Encontre informações nos documentos cadastrados.
+            </p>
+
+            <div class="panel">
+
+                <h3>O que você deseja encontrar?</h3>
+
+                <textarea id="pergunta"
+                          placeholder="Digite uma palavra ou informação..."
+                          style="width:100%;height:130px;background:#0d1528;border:1px solid #34425e;border-radius:10px;padding:15px;color:white;font-size:15px;resize:vertical;"></textarea>
+
+                <button class="quick-link"
+                        style="background:#7563ed;margin-top:15px;"
+                        id="botaoEnviar"
+                        onclick="enviarPergunta()">
+                    Pesquisar informação →
+                </button>
+
+                <div id="resposta"
+                     style="display:none;margin-top:20px;white-space:pre-wrap;line-height:1.8;color:#cbd5e1;"></div>
+
+            </div>
+
+        </section>
+
+        <section class="page" id="paginaDocumentos">
+
+            <h1 class="page-title">Documentos</h1>
+            <p class="page-subtitle">
+                Consulte os documentos armazenados na plataforma.
+            </p>
+
+            <div class="panel">
+
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;gap:10px;">
+                    <h3>Arquivos cadastrados</h3>
+
+                    <button class="quick-link"
+                            style="width:auto;margin:0;"
+                            onclick="carregarDocumentos()">
+                        Atualizar ↻
+                    </button>
+                </div>
+
+                <div id="listaDocumentos">
+                    Carregando documentos...
+                </div>
+
+            </div>
+
+        </section>
+
+        <div class="footer">
+            NexusAI © 2026 — Plataforma demonstrativa
+        </div>
+
+    </main>
+
+</div>
+
+<script>
+
+    function abrirPagina(pagina) {
+
+        document.querySelectorAll(".page").forEach(elemento => {
+            elemento.classList.remove("active");
+        });
+
+        document.querySelectorAll(".menu-item").forEach(elemento => {
+            elemento.classList.remove("active");
+        });
+
+        document.getElementById("pagina" +
+            pagina.charAt(0).toUpperCase() + pagina.slice(1))
+            .classList.add("active");
+
+        const botoes = document.querySelectorAll(".menu-item");
+
+        const indice = {
+            dashboard: 0,
+            pesquisa: 1,
+            documentos: 2
+        };
+
+        botoes[indice[pagina]].classList.add("active");
+
+        if (pagina === "documentos") {
+            carregarDocumentos();
+        }
+    }
+
+    async function atualizarTotalDocumentos() {
+
+        try {
+
+            const resultado = await fetch("/api/documentos");
+
+            if (!resultado.ok) {
+                throw new Error("Erro ao consultar documentos.");
+            }
+
+            const documentos = await resultado.json();
+
+            document.getElementById("totalDocumentos").textContent =
+                documentos.length;
+
+        } catch (erro) {
+
+            document.getElementById("totalDocumentos").textContent = "Erro";
+
+            console.error(erro);
+
+        }
+    }
+
+    async function carregarDocumentos() {
+
+        const lista = document.getElementById("listaDocumentos");
+
+        lista.textContent = "Carregando documentos...";
+
+        try {
+
+            const resultado = await fetch("/api/documentos");
+
+            if (!resultado.ok) {
+                throw new Error("Erro ao consultar documentos.");
+            }
+
+            const documentos = await resultado.json();
+
+            lista.replaceChildren();
+
+            if (documentos.length === 0) {
+                lista.textContent = "Nenhum documento cadastrado.";
+                return;
+            }
+
+            documentos.forEach(documento => {
+
+                const item = document.createElement("div");
+                item.style.padding = "15px 0";
+                item.style.borderBottom = "1px solid #293650";
+
+                const nome = document.createElement("strong");
+                nome.textContent = "▤ " + documento.nomeArquivo;
+
+                const data = document.createElement("p");
+                data.style.color = "#8794ad";
+                data.style.fontSize = "12px";
+                data.style.marginTop = "8px";
+
+                data.textContent = documento.dataUpload
+                    ? "Enviado em " + new Date(documento.dataUpload).toLocaleString("pt-BR")
+                    : "Data não informada";
+
+                item.appendChild(nome);
+                item.appendChild(data);
+
+                lista.appendChild(item);
+
+            });
+
+        } catch (erro) {
+
+            lista.textContent = "Não foi possível carregar os documentos.";
+
+            console.error(erro);
+
+        }
+    }
+
+    async function enviarPergunta() {
+
+        const pergunta = document.getElementById("pergunta").value.trim();
+        const resposta = document.getElementById("resposta");
+        const botao = document.getElementById("botaoEnviar");
+
+        if (!pergunta) {
+            alert("Digite uma informação para pesquisar.");
+            return;
+        }
+
+        resposta.style.display = "block";
+        resposta.textContent = "Pesquisando nos documentos...";
+
+        botao.disabled = true;
+        botao.textContent = "Pesquisando...";
+
+        try {
+
+            const resultado = await fetch("/api/perguntas", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "text/plain"
+                },
+                body: pergunta
+            });
+
+            const texto = await resultado.text();
+
+            if (!resultado.ok) {
+                throw new Error("Erro na pesquisa.");
+            }
+
+            resposta.textContent = texto;
+
+        } catch (erro) {
+
+            resposta.textContent = "Não foi possível realizar a pesquisa.";
+
+            console.error(erro);
+
+        } finally {
+
+            botao.disabled = false;
+            botao.textContent = "Pesquisar informação →";
+
+        }
+    }
+
+    atualizarTotalDocumentos();
+
+</script>
+
+</body>
+</html>

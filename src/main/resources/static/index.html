@@ -1,0 +1,1096 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexusAI | Intelligent Workspace</title>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap');
+
+        :root {
+            --bg:#090b14;
+            --sidebar:#0d1020;
+            --panel:#111528;
+            --border:rgba(255,255,255,.075);
+            --text:#f4f5ff;
+            --muted:#9299b5;
+            --purple:#8b5cf6;
+            --green:#34d399;
+        }
+
+        *{box-sizing:border-box;margin:0;padding:0}
+
+        body{
+            background:var(--bg);
+            color:var(--text);
+            font-family:'DM Sans',sans-serif;
+            min-height:100vh;
+        }
+
+        .app{display:flex;min-height:100vh}
+
+        .sidebar{
+            width:250px;
+            background:var(--sidebar);
+            border-right:1px solid var(--border);
+            padding:28px 18px;
+            display:flex;
+            flex-direction:column;
+            position:fixed;
+            height:100vh;
+            z-index:10;
+        }
+
+        .brand{
+            display:flex;
+            align-items:center;
+            gap:12px;
+            padding:0 10px 35px;
+        }
+
+        .brand-icon{
+            width:40px;height:40px;border-radius:13px;
+            background:linear-gradient(135deg,#8b5cf6,#4f46e5);
+            display:grid;place-items:center;font-size:21px;font-weight:800;
+        }
+
+        .brand-name{
+            font-family:Inter,sans-serif;
+            font-size:20px;font-weight:800;letter-spacing:-.7px;
+        }
+        .brand-name span{color:#a78bfa}
+
+        .nav-label{
+            color:#68708f;font-size:10px;font-weight:700;
+            letter-spacing:1.5px;padding:12px;
+        }
+
+        .nav-item{
+            display:flex;align-items:center;gap:13px;
+            padding:13px 14px;border-radius:10px;margin-bottom:5px;
+            color:var(--muted);cursor:pointer;transition:.2s;
+            font-size:13px;border:1px solid transparent;
+        }
+
+        .nav-item:hover,.nav-item.active{
+            background:linear-gradient(100deg,#8b5cf620,#6366f110);
+            border-color:#8b5cf630;color:#c4b5fd;
+        }
+
+        .nav-icon{font-size:17px;width:20px;text-align:center}
+        .sidebar-bottom{margin-top:auto}
+
+        .version{
+            border:1px solid var(--border);background:#ffffff05;
+            border-radius:12px;padding:14px;color:var(--muted);
+            font-size:11px;line-height:1.7;
+        }
+        .version strong{color:#c4b5fd}
+
+        .main{
+            margin-left:250px;width:calc(100% - 250px);
+            padding:32px 38px 50px;max-width:1700px;
+        }
+
+        .topbar{
+            display:flex;justify-content:space-between;
+            align-items:center;margin-bottom:34px;
+        }
+
+        .breadcrumb{color:var(--muted);font-size:12px}
+        .breadcrumb strong{color:white;font-weight:600}
+        .top-right{display:flex;align-items:center;gap:15px}
+
+        .status{
+            display:flex;align-items:center;gap:8px;
+            border:1px solid var(--border);background:var(--panel);
+            padding:9px 13px;border-radius:30px;
+            font-size:11px;color:#b5bed5;
+        }
+
+        .dot{
+            width:7px;height:7px;background:var(--green);
+            border-radius:50%;box-shadow:0 0 10px #34d399;
+        }
+
+        .avatar{
+            width:36px;height:36px;border-radius:12px;
+            display:grid;place-items:center;
+            background:linear-gradient(135deg,#6d5ce8,#a855f7);
+            font-size:13px;font-weight:700;
+        }
+
+        .page{display:none}
+        .page.active{display:block}
+
+        .welcome{
+            display:flex;justify-content:space-between;
+            align-items:center;gap:20px;margin-bottom:27px;
+        }
+
+        .welcome h1{
+            font-family:Inter,sans-serif;font-size:clamp(23px,3vw,30px);
+            letter-spacing:-1px;margin-bottom:8px;
+        }
+
+        .welcome p{color:var(--muted);font-size:13px}
+
+        .date-label{
+            color:#a78bfa;background:#8b5cf615;
+            border:1px solid #8b5cf630;padding:9px 13px;
+            border-radius:9px;font-size:11px;
+        }
+
+        .stats{
+            display:grid;grid-template-columns:repeat(3,1fr);
+            gap:17px;margin-bottom:22px;
+        }
+
+        .stat-card,.panel{
+            background:linear-gradient(145deg,#14192e,#101426);
+            border:1px solid var(--border);border-radius:15px;
+        }
+
+        .stat-card{padding:21px;position:relative;overflow:hidden}
+
+        .stat-top{
+            display:flex;justify-content:space-between;
+            align-items:center;color:var(--muted);font-size:12px;
+        }
+
+        .stat-icon{
+            width:35px;height:35px;border-radius:10px;
+            display:grid;place-items:center;font-size:17px;
+            background:#8b5cf61b;
+        }
+
+        .stat-number{
+            font-family:Inter,sans-serif;font-size:30px;
+            font-weight:800;margin-top:17px;
+        }
+
+        .stat-description{font-size:10px;color:#78809e;margin-top:5px}
+
+        .content-grid{
+            display:grid;grid-template-columns:1.5fr 1fr;
+            gap:18px;margin-bottom:19px;
+        }
+
+        .panel{padding:22px;min-width:0}
+
+        .panel-heading{
+            display:flex;justify-content:space-between;
+            align-items:center;margin-bottom:21px;gap:12px;
+        }
+
+        .panel-heading h2{font-size:14px;font-weight:700}
+        .panel-heading p{color:var(--muted);font-size:10px;margin-top:5px}
+
+        .tag{
+            font-size:10px;color:#c4b5fd;background:#8b5cf620;
+            padding:6px 9px;border-radius:7px;
+        }
+
+        .chart{
+            height:175px;display:flex;align-items:end;
+            justify-content:space-around;gap:12px;padding:12px 5px 0;
+            border-bottom:1px solid var(--border);
+            background:repeating-linear-gradient(to bottom,transparent 0,transparent 42px,#ffffff08 43px);
+        }
+
+        .chart-column{
+            flex:1;height:100%;display:flex;flex-direction:column;
+            justify-content:end;align-items:center;gap:8px;
+        }
+
+        .bar{
+            width:min(35px,75%);min-height:4px;
+            background:linear-gradient(180deg,#a78bfa,#6545d9);
+            border-radius:6px 6px 2px 2px;transition:height .4s;
+        }
+
+        .chart-day{color:var(--muted);font-size:10px;padding-bottom:9px}
+
+        .activity-list{display:flex;flex-direction:column;gap:0}
+
+        .activity-item{
+            display:flex;align-items:flex-start;gap:12px;
+            padding:13px 0;border-bottom:1px solid var(--border);
+        }
+        .activity-item:last-child{border:0}
+
+        .activity-icon{
+            width:33px;height:33px;flex-shrink:0;
+            display:grid;place-items:center;background:#8b5cf61a;
+            border-radius:9px;
+        }
+
+        .activity-text{min-width:0;flex:1}
+        .activity-text strong{
+            display:block;font-size:11px;font-weight:600;overflow-wrap:anywhere;
+        }
+        .activity-text span{
+            color:var(--muted);font-size:10px;display:block;margin-top:5px;
+        }
+
+        .empty{
+            text-align:center;color:var(--muted);
+            font-size:12px;padding:28px 10px;
+        }
+
+        .section-title{font-size:19px;font-family:Inter,sans-serif;margin-bottom:8px}
+        .section-subtitle{color:var(--muted);font-size:12px;margin-bottom:24px}
+
+        .search-box{
+            background:var(--panel);border:1px solid var(--border);
+            border-radius:16px;padding:20px;
+        }
+
+        .search-box textarea{
+            width:100%;min-height:130px;resize:vertical;
+            background:#0b0e1b;border:1px solid var(--border);
+            border-radius:10px;padding:16px;color:white;
+            outline:none;font:13px 'DM Sans',sans-serif;
+        }
+        .search-box textarea:focus{border-color:#8b5cf6}
+
+        .search-footer{
+            display:flex;justify-content:space-between;
+            align-items:center;gap:12px;margin-top:15px;
+        }
+
+        .hint{color:var(--muted);font-size:10px}
+
+        .primary-btn{
+            background:linear-gradient(110deg,#8b5cf6,#6250d9);
+            border:0;color:white;padding:12px 19px;
+            border-radius:9px;font-weight:700;cursor:pointer;font-size:12px;
+            transition:.2s;
+        }
+        .primary-btn:hover{transform:translateY(-1px);filter:brightness(1.12)}
+        .primary-btn:disabled{opacity:.5;cursor:wait}
+
+        .secondary-btn{
+            background:#ffffff08;border:1px solid var(--border);
+            color:#d8d9e8;padding:10px 14px;border-radius:9px;
+            font-size:11px;cursor:pointer;
+        }
+        .secondary-btn:hover{background:#ffffff12}
+
+        .danger-btn{
+            background:#ef44441a;border:1px solid #ef444455;
+            color:#fca5a5;padding:10px 14px;border-radius:9px;
+            font-size:11px;cursor:pointer;
+        }
+        .danger-btn:hover{background:#ef44442d}
+
+        .result-box{
+            display:none;margin-top:20px;padding:20px;
+            background:var(--panel);border:1px solid var(--border);
+            border-radius:13px;
+        }
+        .result-box h3{font-size:13px;margin-bottom:13px;color:#c4b5fd}
+        .result-content{
+            font-size:12px;line-height:1.9;color:#d4d7e7;
+            white-space:pre-wrap;overflow-wrap:anywhere;
+        }
+
+        .document-toolbar{
+            display:flex;justify-content:space-between;
+            gap:12px;align-items:center;margin-bottom:18px;
+        }
+
+        .document-count{font-size:12px;color:var(--muted)}
+        .document-list{display:flex;flex-direction:column;gap:10px}
+
+        .document-item{
+            display:flex;align-items:center;gap:14px;
+            padding:16px;border:1px solid var(--border);
+            background:var(--panel);border-radius:11px;
+        }
+
+        .pdf-icon{
+            width:39px;height:42px;border-radius:9px;
+            background:#ef44441a;color:#fb8585;
+            display:grid;place-items:center;font-size:11px;font-weight:800;
+        }
+
+        .document-info{flex:1;min-width:0}
+        .document-info strong{
+            font-size:12px;display:block;overflow-wrap:anywhere;
+        }
+        .document-info span{
+            color:var(--muted);font-size:10px;display:block;margin-top:6px;
+        }
+
+        .document-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+        .upload-area{
+            border:1px dashed #8b5cf655;border-radius:13px;
+            padding:23px;background:#8b5cf608;margin-bottom:20px;
+        }
+        .upload-area h3{font-size:13px;margin-bottom:7px}
+        .upload-area p{color:var(--muted);font-size:11px;margin-bottom:15px}
+        .upload-area input{color:var(--muted);font-size:11px;max-width:100%}
+        .upload-status{margin-top:12px;font-size:11px;color:#c4b5fd;white-space:pre-wrap}
+
+        /* DETALHES DO DOCUMENTO */
+
+        .detail-back{margin-bottom:20px}
+
+        .detail-header{
+            display:flex;justify-content:space-between;
+            align-items:flex-start;gap:20px;margin-bottom:22px;
+        }
+
+        .detail-title{
+            display:flex;align-items:center;gap:15px;min-width:0;
+        }
+
+        .detail-title h1{
+            font-family:Inter,sans-serif;font-size:22px;
+            overflow-wrap:anywhere;
+        }
+
+        .detail-title p{color:var(--muted);font-size:11px;margin-top:7px}
+
+        .detail-actions{display:flex;gap:9px;flex-wrap:wrap}
+
+        .detail-stats{
+            display:grid;grid-template-columns:repeat(3,1fr);
+            gap:13px;margin-bottom:20px;
+        }
+
+        .detail-stat{
+            padding:17px;background:var(--panel);
+            border:1px solid var(--border);border-radius:12px;
+        }
+        .detail-stat span{color:var(--muted);font-size:10px}
+        .detail-stat strong{display:block;font-size:15px;margin-top:9px;overflow-wrap:anywhere}
+
+        .detail-search{
+            display:flex;gap:10px;margin-bottom:18px;
+        }
+        .detail-search input{
+            flex:1;min-width:0;background:#0b0e1b;
+            border:1px solid var(--border);border-radius:9px;
+            padding:12px;color:white;outline:none;font-size:12px;
+        }
+        .detail-search input:focus{border-color:#8b5cf6}
+
+        .document-text{
+            background:#0b0e1b;border:1px solid var(--border);
+            border-radius:11px;padding:20px;
+            color:#cbd0e2;font-size:12px;line-height:1.9;
+            white-space:pre-wrap;overflow-wrap:anywhere;
+            max-height:500px;overflow:auto;
+        }
+
+        .search-result{
+            display:none;background:#8b5cf610;
+            border:1px solid #8b5cf633;border-radius:11px;
+            padding:17px;margin-bottom:18px;
+        }
+        .search-result h3{font-size:12px;color:#c4b5fd;margin-bottom:10px}
+        .search-result p{font-size:12px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+
+        .footer{text-align:center;color:#555d79;font-size:10px;padding-top:30px}
+
+        @media(max-width:950px){
+            .content-grid{grid-template-columns:1fr}
+        }
+
+        @media(max-width:700px){
+            .sidebar{width:65px;padding:20px 8px}
+            .brand{padding:0 4px 30px}
+            .brand-name,.nav-label,.nav-item span:not(.nav-icon),.version{display:none}
+            .nav-item{justify-content:center;padding:13px 5px}
+            .main{margin-left:65px;width:calc(100% - 65px);padding:23px 15px}
+            .stats{grid-template-columns:1fr;gap:10px}
+            .stat-card{padding:16px}
+            .stat-number{font-size:25px;margin-top:10px}
+            .welcome{align-items:flex-start;flex-direction:column}
+            .topbar{margin-bottom:25px}
+            .status{font-size:0}
+            .status .dot{margin:0}
+            .panel{padding:16px}
+            .detail-header{flex-direction:column}
+            .detail-stats{grid-template-columns:1fr}
+            .detail-search{flex-direction:column}
+            .document-item{flex-wrap:wrap}
+            .document-actions{width:100%;padding-left:53px}
+            .search-footer{align-items:flex-start;flex-direction:column}
+        }
+    </style>
+</head>
+
+<body>
+<div class="app">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">N</div>
+            <div class="brand-name">Nexus<span>AI</span></div>
+        </div>
+
+        <div class="nav-label">WORKSPACE</div>
+
+        <div class="nav-item active" onclick="abrirPagina('dashboard',this)">
+            <span class="nav-icon">▦</span><span>Visão geral</span>
+        </div>
+        <div class="nav-item" onclick="abrirPagina('pesquisa',this)">
+            <span class="nav-icon">✧</span><span>Pesquisa inteligente</span>
+        </div>
+        <div class="nav-item" onclick="abrirPagina('documentos',this)">
+            <span class="nav-icon">▤</span><span>Documentos</span>
+        </div>
+
+        <div class="sidebar-bottom">
+            <div class="version">
+                <strong>NexusAI</strong><br>
+                Ambiente demonstrativo<br>
+                Versão 1.0
+            </div>
+        </div>
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <div class="breadcrumb">Workspace / <strong id="breadcrumbAtual">Visão geral</strong></div>
+            <div class="top-right">
+                <div class="status"><span class="dot"></span> Sistema conectado</div>
+                <div class="avatar">N</div>
+            </div>
+        </header>
+
+        <!-- DASHBOARD -->
+        <section class="page active" id="pagina-dashboard">
+
+            <div class="welcome">
+                <div>
+                    <h1>Visão geral</h1>
+                    <p>Bem-vindo ao seu espaço inteligente de documentos.</p>
+                </div>
+                <div class="date-label" id="dataAtual"></div>
+            </div>
+
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-top">Documentos cadastrados<div class="stat-icon">▤</div></div>
+                    <div class="stat-number" id="totalDocumentosDashboard">—</div>
+                    <div class="stat-description">Arquivos armazenados no PostgreSQL</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">Pesquisas realizadas<div class="stat-icon">⌕</div></div>
+                    <div class="stat-number" id="totalPesquisas">—</div>
+                    <div class="stat-description">Consultas registradas no histórico</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">Atividade recente<div class="stat-icon">◷</div></div>
+                    <div class="stat-number" id="pesquisasRecentes">—</div>
+                    <div class="stat-description">Pesquisas nos últimos sete dias</div>
+                </div>
+            </div>
+
+            <div class="content-grid">
+                <div class="panel">
+                    <div class="panel-heading">
+                        <div><h2>Atividade de pesquisas</h2><p>Consultas registradas nos últimos sete dias</p></div>
+                        <span class="tag">7 dias</span>
+                    </div>
+                    <div class="chart" id="graficoAtividade">
+                        <div class="empty">Carregando atividade...</div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-heading">
+                        <div><h2>Pesquisas recentes</h2><p>Últimas consultas realizadas</p></div>
+                        <span class="tag">Histórico</span>
+                    </div>
+                    <div class="activity-list" id="listaHistorico">
+                        <div class="empty">Carregando histórico...</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-heading">
+                    <div><h2>Comece uma pesquisa</h2><p>Encontre informações nos documentos cadastrados</p></div>
+                    <span class="tag">Pesquisa documental</span>
+                </div>
+                <button class="primary-btn" onclick="abrirPagina('pesquisa')">✧ Abrir pesquisa inteligente</button>
+            </div>
+        </section>
+
+        <!-- PESQUISA GERAL -->
+        <section class="page" id="pagina-pesquisa">
+            <h1 class="section-title">Pesquisa inteligente</h1>
+            <p class="section-subtitle">Consulte informações presentes nos documentos cadastrados.</p>
+
+            <div class="search-box">
+                <textarea id="pergunta" placeholder="Digite uma palavra ou trecho para pesquisar nos documentos..."></textarea>
+                <div class="search-footer">
+                    <span class="hint">Os resultados são encontrados no conteúdo dos PDFs cadastrados.</span>
+                    <button class="primary-btn" id="botaoEnviar" onclick="enviarPergunta()">⌕ Pesquisar</button>
+                </div>
+            </div>
+
+            <div class="result-box" id="resposta">
+                <h3>✧ Resultado da pesquisa</h3>
+                <div class="result-content" id="conteudoResposta"></div>
+            </div>
+        </section>
+
+        <!-- LISTA DE DOCUMENTOS -->
+        <section class="page" id="pagina-documentos">
+            <h1 class="section-title">Central de documentos</h1>
+            <p class="section-subtitle">Gerencie e consulte os arquivos PDF armazenados na plataforma.</p>
+
+            <div class="upload-area">
+                <h3>Adicionar documento PDF</h3>
+                <p>Selecione um arquivo para extrair o texto e armazená-lo no PostgreSQL.</p>
+                <input type="file" id="arquivoPDF" accept="application/pdf,.pdf">
+                <button class="primary-btn" style="margin-left:8px" onclick="enviarDocumento()">Enviar PDF</button>
+                <div class="upload-status" id="statusUpload"></div>
+            </div>
+
+            <div class="document-toolbar">
+                <div class="document-count">Documentos cadastrados: <strong id="totalDocumentos">0</strong></div>
+                <button class="primary-btn" onclick="carregarDocumentos()">↻ Atualizar</button>
+            </div>
+
+            <div class="document-list" id="listaDocumentos">
+                <div class="empty">Carregando documentos...</div>
+            </div>
+        </section>
+
+        <!-- DETALHES DO DOCUMENTO -->
+        <section class="page" id="pagina-detalhes">
+
+            <button class="secondary-btn detail-back" onclick="abrirPagina('documentos')">
+                ← Voltar para documentos
+            </button>
+
+            <div class="detail-header">
+                <div class="detail-title">
+                    <div class="pdf-icon" style="width:48px;height:52px">PDF</div>
+                    <div>
+                        <h1 id="detalheNome">Documento</h1>
+                        <p>Informações e conteúdo extraído do arquivo</p>
+                    </div>
+                </div>
+
+                <div class="detail-actions">
+                    <button class="danger-btn" onclick="excluirDocumentoAtual()">Excluir documento</button>
+                </div>
+            </div>
+
+            <div class="detail-stats">
+                <div class="detail-stat">
+                    <span>ID do documento</span>
+                    <strong id="detalheId">—</strong>
+                </div>
+                <div class="detail-stat">
+                    <span>Data de cadastro</span>
+                    <strong id="detalheData">—</strong>
+                </div>
+                <div class="detail-stat">
+                    <span>Caracteres extraídos</span>
+                    <strong id="detalheCaracteres">—</strong>
+                </div>
+            </div>
+
+            <div class="panel" style="margin-bottom:20px">
+                <div class="panel-heading">
+                    <div>
+                        <h2>Pesquisar neste documento</h2>
+                        <p>Localize uma palavra ou expressão no conteúdo deste PDF</p>
+                    </div>
+                    <span class="tag">Busca individual</span>
+                </div>
+
+                <div class="detail-search">
+                    <input type="text" id="termoDocumento" placeholder="Digite uma palavra para pesquisar...">
+                    <button class="primary-btn" onclick="pesquisarNoDocumento()">Pesquisar</button>
+                </div>
+
+                <div class="search-result" id="resultadoDocumento">
+                    <h3>Resultado encontrado</h3>
+                    <p id="textoResultadoDocumento"></p>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <h2>Conteúdo extraído</h2>
+                        <p>Texto recuperado pelo processamento do PDF</p>
+                    </div>
+                    <span class="tag">Texto original</span>
+                </div>
+                <div class="document-text" id="textoDocumento">
+                    Carregando conteúdo...
+                </div>
+            </div>
+
+        </section>
+
+        <div class="footer">NexusAI · Plataforma demonstrativa de inteligência documental</div>
+
+    </main>
+</div>
+
+<script>
+    let documentoAtualId = null;
+
+    const nomesPaginas = {
+        dashboard: "Visão geral",
+        pesquisa: "Pesquisa inteligente",
+        documentos: "Documentos",
+        detalhes: "Detalhes do documento"
+    };
+
+    function abrirPagina(pagina, elemento) {
+        document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+        document.getElementById("pagina-" + pagina).classList.add("active");
+
+        document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+
+        if (elemento) {
+            elemento.classList.add("active");
+        } else if (pagina !== "detalhes") {
+            const item = [...document.querySelectorAll(".nav-item")]
+                .find(n => n.textContent.includes(nomesPaginas[pagina]));
+            if (item) item.classList.add("active");
+        }
+
+        document.getElementById("breadcrumbAtual").textContent = nomesPaginas[pagina];
+
+        if (pagina === "documentos") carregarDocumentos();
+        if (pagina === "dashboard") atualizarIndicadores();
+    }
+
+    function atualizarData() {
+        document.getElementById("dataAtual").textContent =
+            new Date().toLocaleDateString("pt-BR", {
+                day:"2-digit",month:"long",year:"numeric"
+            });
+    }
+
+    async function buscarHistorico() {
+        const resposta = await fetch("/api/historico");
+        if (!resposta.ok) throw new Error("Não foi possível carregar o histórico.");
+        return await resposta.json();
+    }
+
+    async function atualizarIndicadores() {
+        try {
+            const [documentos,historico] = await Promise.all([
+                fetch("/api/documentos").then(r => {
+                    if (!r.ok) throw new Error("Erro ao buscar documentos.");
+                    return r.json();
+                }),
+                buscarHistorico()
+            ]);
+
+            document.getElementById("totalDocumentosDashboard").textContent = documentos.length;
+            document.getElementById("totalDocumentos").textContent = documentos.length;
+            document.getElementById("totalPesquisas").textContent = historico.length;
+
+            renderizarHistorico(historico);
+            renderizarGrafico(historico);
+
+        } catch (erro) {
+            console.error(erro);
+            document.getElementById("listaHistorico").textContent =
+                "Não foi possível carregar o histórico.";
+            document.getElementById("graficoAtividade").textContent =
+                "Não foi possível carregar o gráfico.";
+        }
+    }
+
+    function renderizarHistorico(historico) {
+        const lista = document.getElementById("listaHistorico");
+        lista.innerHTML = "";
+
+        if (!historico.length) {
+            lista.innerHTML = '<div class="empty">Nenhuma pesquisa realizada ainda.</div>';
+            return;
+        }
+
+        historico.slice(0,5).forEach(item => {
+            const linha = document.createElement("div");
+            linha.className = "activity-item";
+
+            const icone = document.createElement("div");
+            icone.className = "activity-icon";
+            icone.textContent = "⌕";
+
+            const texto = document.createElement("div");
+            texto.className = "activity-text";
+
+            const pergunta = document.createElement("strong");
+            pergunta.textContent = item.pergunta || "Pesquisa sem descrição";
+
+            const data = document.createElement("span");
+            data.textContent = formatarData(item.dataPesquisa);
+
+            texto.append(pergunta,data);
+            linha.append(icone,texto);
+            lista.appendChild(linha);
+        });
+    }
+
+    function renderizarGrafico(historico) {
+        const grafico = document.getElementById("graficoAtividade");
+        grafico.innerHTML = "";
+
+        const hoje = new Date();
+        const dias = [];
+
+        for (let i=6;i>=0;i--) {
+            const dia = new Date(hoje);
+            dia.setHours(0,0,0,0);
+            dia.setDate(hoje.getDate()-i);
+
+            dias.push({
+                data:dia,
+                total:0,
+                nome:dia.toLocaleDateString("pt-BR",{weekday:"short"}).replace(".","")
+            });
+        }
+
+        historico.forEach(item => {
+            if (!item.dataPesquisa) return;
+            const data = new Date(item.dataPesquisa);
+            if (isNaN(data.getTime())) return;
+            data.setHours(0,0,0,0);
+
+            const dia = dias.find(d => d.data.getTime() === data.getTime());
+            if (dia) dia.total++;
+        });
+
+        const totalRecente = dias.reduce((soma,dia) => soma+dia.total,0);
+        document.getElementById("pesquisasRecentes").textContent = totalRecente;
+
+        const maior = Math.max(...dias.map(d => d.total),1);
+
+        dias.forEach(dia => {
+            const coluna = document.createElement("div");
+            coluna.className = "chart-column";
+
+            const barra = document.createElement("div");
+            barra.className = "bar";
+            barra.style.height = Math.max(4,(dia.total/maior)*125)+"px";
+            barra.title = dia.total+" pesquisa(s)";
+
+            const legenda = document.createElement("div");
+            legenda.className = "chart-day";
+            legenda.textContent = dia.nome;
+
+            coluna.append(barra,legenda);
+            grafico.appendChild(coluna);
+        });
+    }
+
+    function formatarData(valor) {
+        if (!valor) return "Data não disponível";
+        const data = new Date(valor);
+        if (isNaN(data.getTime())) return "Data não disponível";
+        return data.toLocaleString("pt-BR");
+    }
+
+    async function carregarDocumentos() {
+        const lista = document.getElementById("listaDocumentos");
+
+        try {
+            const resposta = await fetch("/api/documentos");
+            if (!resposta.ok) throw new Error("Erro ao carregar documentos.");
+
+            const documentos = await resposta.json();
+
+            document.getElementById("totalDocumentos").textContent = documentos.length;
+            document.getElementById("totalDocumentosDashboard").textContent = documentos.length;
+
+            lista.innerHTML = "";
+
+            if (!documentos.length) {
+                lista.innerHTML = '<div class="empty">Nenhum documento cadastrado.</div>';
+                return;
+            }
+
+            documentos.forEach(documento => {
+                const item = document.createElement("div");
+                item.className = "document-item";
+
+                const icone = document.createElement("div");
+                icone.className = "pdf-icon";
+                icone.textContent = "PDF";
+
+                const info = document.createElement("div");
+                info.className = "document-info";
+
+                const nome = document.createElement("strong");
+                nome.textContent = documento.nomeArquivo;
+
+                const data = document.createElement("span");
+                data.textContent = "Adicionado em "+formatarData(documento.dataUpload);
+
+                const acoes = document.createElement("div");
+                acoes.className = "document-actions";
+
+                const visualizar = document.createElement("button");
+                visualizar.className = "primary-btn";
+                visualizar.textContent = "Visualizar";
+                visualizar.onclick = () => abrirDetalhes(documento.id);
+
+                const excluir = document.createElement("button");
+                excluir.className = "danger-btn";
+                excluir.textContent = "Excluir";
+                excluir.onclick = () => excluirDocumento(documento.id);
+
+                info.append(nome,data);
+                acoes.append(visualizar,excluir);
+                item.append(icone,info,acoes);
+                lista.appendChild(item);
+            });
+
+        } catch (erro) {
+            console.error(erro);
+            lista.textContent = "Erro ao carregar documentos.";
+        }
+    }
+
+    async function abrirDetalhes(id) {
+        documentoAtualId = id;
+        abrirPagina("detalhes");
+
+        document.getElementById("detalheNome").textContent = "Carregando...";
+        document.getElementById("textoDocumento").textContent = "Carregando conteúdo...";
+        document.getElementById("resultadoDocumento").style.display = "none";
+
+        try {
+            const resposta = await fetch("/api/documentos/"+id);
+
+            if (resposta.status === 404) {
+                throw new Error("Documento não encontrado.");
+            }
+            if (!resposta.ok) throw new Error("Erro ao carregar documento.");
+
+            const documento = await resposta.json();
+
+            document.getElementById("detalheNome").textContent = documento.nomeArquivo;
+            document.getElementById("detalheId").textContent = documento.id;
+            document.getElementById("detalheData").textContent = formatarData(documento.dataUpload);
+            document.getElementById("detalheCaracteres").textContent =
+                (documento.texto || "").length.toLocaleString("pt-BR");
+
+            document.getElementById("textoDocumento").textContent =
+                documento.texto || "Nenhum texto disponível.";
+
+        } catch (erro) {
+            console.error(erro);
+            document.getElementById("detalheNome").textContent = "Erro ao carregar";
+            document.getElementById("textoDocumento").textContent = erro.message;
+        }
+    }
+
+    async function pesquisarNoDocumento() {
+        const termo = document.getElementById("termoDocumento").value.trim();
+        const resultado = document.getElementById("resultadoDocumento");
+        const texto = document.getElementById("textoResultadoDocumento");
+
+        if (!documentoAtualId) return;
+
+        if (!termo) {
+            alert("Digite uma palavra para pesquisar.");
+            return;
+        }
+
+        texto.textContent = "Pesquisando...";
+        resultado.style.display = "block";
+
+        try {
+            const resposta = await fetch(
+                "/api/documentos/"+documentoAtualId+"/pesquisar?termo="+encodeURIComponent(termo)
+            );
+
+            if (resposta.status === 404) throw new Error("Documento não encontrado.");
+            if (!resposta.ok) throw new Error("Falha na pesquisa.");
+
+            const resultados = await resposta.json();
+
+            if (!resultados.length) {
+                texto.textContent = "Nenhum resultado encontrado para: "+termo;
+            } else {
+                texto.textContent = resultados.map(r => r.trecho).join("\n\n");
+            }
+
+        } catch (erro) {
+            texto.textContent = erro.message;
+        }
+    }
+
+    async function excluirDocumento(id) {
+        const confirmado = confirm(
+            "Tem certeza que deseja excluir este documento?\n\nEssa ação não poderá ser desfeita."
+        );
+
+        if (!confirmado) return;
+
+        await executarExclusao(id);
+    }
+
+    async function excluirDocumentoAtual() {
+        if (!documentoAtualId) return;
+
+        const confirmado = confirm(
+            "Tem certeza que deseja excluir este documento?\n\nEssa ação não poderá ser desfeita."
+        );
+
+        if (!confirmado) return;
+
+        const sucesso = await executarExclusao(documentoAtualId);
+
+        if (sucesso) {
+            documentoAtualId = null;
+            abrirPagina("documentos");
+            await atualizarIndicadores();
+        }
+    }
+
+    async function executarExclusao(id) {
+        try {
+            const resposta = await fetch("/api/documentos/"+id,{
+                method:"DELETE"
+            });
+
+            if (resposta.status === 404) {
+                alert("Documento não encontrado.");
+                return false;
+            }
+
+            if (!resposta.ok) throw new Error("Não foi possível excluir o documento.");
+
+            alert("Documento excluído com sucesso!");
+
+            await carregarDocumentos();
+            await atualizarIndicadores();
+
+            return true;
+
+        } catch (erro) {
+            console.error(erro);
+            alert("Erro ao excluir documento: "+erro.message);
+            return false;
+        }
+    }
+
+    async function enviarPergunta() {
+        const campo = document.getElementById("pergunta");
+        const botao = document.getElementById("botaoEnviar");
+        const resultado = document.getElementById("resposta");
+        const conteudo = document.getElementById("conteudoResposta");
+
+        const pergunta = campo.value.trim();
+
+        if (!pergunta) {
+            alert("Digite uma pergunta ou palavra para pesquisar.");
+            campo.focus();
+            return;
+        }
+
+        botao.disabled = true;
+        botao.textContent = "Pesquisando...";
+        resultado.style.display = "block";
+        conteudo.textContent = "Consultando os documentos cadastrados...";
+
+        try {
+            const resposta = await fetch("/api/perguntas",{
+                method:"POST",
+                headers:{"Content-Type":"text/plain;charset=UTF-8"},
+                body:pergunta
+            });
+
+            if (!resposta.ok) throw new Error("Erro ao realizar pesquisa.");
+
+            conteudo.textContent = await resposta.text();
+            await atualizarIndicadores();
+
+        } catch (erro) {
+            console.error(erro);
+            conteudo.textContent = "Não foi possível realizar a pesquisa. Verifique se o servidor está funcionando.";
+        } finally {
+            botao.disabled = false;
+            botao.textContent = "⌕ Pesquisar";
+        }
+    }
+
+    async function enviarDocumento() {
+        const campo = document.getElementById("arquivoPDF");
+        const status = document.getElementById("statusUpload");
+
+        if (!campo.files.length) {
+            status.textContent = "Selecione um arquivo PDF primeiro.";
+            return;
+        }
+
+        const arquivo = campo.files[0];
+
+        if (!arquivo.name.toLowerCase().endsWith(".pdf")) {
+            status.textContent = "Selecione um arquivo PDF válido.";
+            return;
+        }
+
+        const formulario = new FormData();
+        formulario.append("arquivo",arquivo);
+
+        status.textContent = "Enviando e processando documento...";
+
+        try {
+            const resposta = await fetch("/api/documentos/upload",{
+                method:"POST",
+                body:formulario
+            });
+
+            const texto = await resposta.text();
+
+            if (!resposta.ok) throw new Error(texto || "Falha no envio.");
+
+            status.textContent = texto;
+            campo.value = "";
+
+            await carregarDocumentos();
+            await atualizarIndicadores();
+
+        } catch (erro) {
+            console.error(erro);
+            status.textContent = "Erro ao enviar documento: "+erro.message;
+        }
+    }
+
+    document.getElementById("pergunta").addEventListener("keydown",function(event) {
+        if (event.key === "Enter" && !event.shiftKey) {
+            event.preventDefault();
+            enviarPergunta();
+        }
+    });
+
+    document.getElementById("termoDocumento").addEventListener("keydown",function(event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            pesquisarNoDocumento();
+        }
+    });
+
+    atualizarData();
+    atualizarIndicadores();
+</script>
+</body>
+</html>

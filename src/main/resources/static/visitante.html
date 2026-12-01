@@ -1,0 +1,489 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexusAI | AI Workspace Demo</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg:#080b16;
+            --sidebar:#0d1222;
+            --panel:#11182b;
+            --border:rgba(255,255,255,.08);
+            --text:#f4f5ff;
+            --muted:#8994b2;
+            --purple:#9365ff;
+            --blue:#4d9cff;
+            --green:#35d6a1;
+        }
+        *{box-sizing:border-box;margin:0;padding:0}
+        body{background:var(--bg);color:var(--text);font-family:Inter,sans-serif;min-height:100vh}
+        button,input{font:inherit}
+        button{cursor:pointer}
+        .app{display:flex;min-height:100vh}
+        .sidebar{
+            width:245px;background:var(--sidebar);
+            border-right:1px solid var(--border);
+            position:fixed;inset:0 auto 0 0;padding:25px 17px;
+            display:flex;flex-direction:column;z-index:10
+        }
+        .brand{display:flex;align-items:center;gap:12px;padding:5px 9px 38px}
+        .logo{
+            width:42px;height:42px;border-radius:14px;
+            background:linear-gradient(135deg,#a16cff,#4659ed);
+            display:grid;place-items:center;font-size:22px;font-weight:800;
+            box-shadow:0 0 25px #825bff55
+        }
+        .brand strong{font-size:20px;letter-spacing:-1px}
+        .brand strong span{color:#a78bfa}
+        .demo-label{
+            margin:0 7px 25px;padding:10px 12px;
+            border:1px solid #9165ff55;background:#9165ff12;
+            border-radius:10px;color:#c8b7ff;font-size:10px;
+            letter-spacing:.8px;font-weight:700;text-align:center
+        }
+        .nav-title{font-size:10px;color:#687391;letter-spacing:1.5px;padding:0 12px 12px}
+        .nav-item{
+            display:flex;align-items:center;gap:13px;padding:13px 14px;
+            border-radius:10px;color:var(--muted);font-size:12px;
+            margin-bottom:5px;border:1px solid transparent;transition:.2s;
+            cursor:pointer
+        }
+        .nav-item:hover,.nav-item.active{
+            color:#d8caff;background:#9365ff19;border-color:#9365ff33
+        }
+        .nav-icon{font-size:18px;width:20px;text-align:center}
+        .sidebar-bottom{margin-top:auto}
+        .profile{
+            display:flex;gap:11px;align-items:center;padding:14px 8px 0;
+            border-top:1px solid var(--border)
+        }
+        .avatar{
+            width:37px;height:37px;border-radius:12px;
+            background:linear-gradient(135deg,#5b7cff,#a15bff);
+            display:grid;place-items:center;font-weight:800
+        }
+        .profile small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+        .main{margin-left:245px;width:calc(100% - 245px);padding:28px 38px 50px;max-width:1700px}
+        .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:34px}
+        .breadcrumb{font-size:11px;color:var(--muted)}
+        .breadcrumb strong{color:white}
+        .top-actions{display:flex;align-items:center;gap:12px}
+        .live{
+            display:flex;align-items:center;gap:8px;border:1px solid var(--border);
+            background:var(--panel);border-radius:30px;padding:9px 13px;
+            font-size:10px;color:#b9c4dc
+        }
+        .live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+        .exit{
+            text-decoration:none;color:#c9b7ff;border:1px solid #9365ff55;
+            padding:9px 13px;border-radius:9px;font-size:10px
+        }
+        .page{display:none}
+        .page.active{display:block}
+        .welcome{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:26px}
+        h1{font-size:27px;letter-spacing:-1.2px}
+        .subtitle{color:var(--muted);font-size:12px;margin-top:8px}
+        .date{font-size:10px;color:#c7b6ff;background:#9365ff16;border:1px solid #9365ff33;padding:10px 13px;border-radius:9px}
+        .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:19px}
+        .card,.panel{
+            background:linear-gradient(145deg,#151d34,#101629);
+            border:1px solid var(--border);border-radius:15px
+        }
+        .card{padding:19px;position:relative;overflow:hidden}
+        .card:after{
+            content:"";position:absolute;width:100px;height:100px;
+            background:#9365ff13;filter:blur(35px);right:-35px;top:-35px
+        }
+        .card-top{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;position:relative;z-index:1}
+        .card-icon{font-size:17px;color:#b9a2ff}
+        .number{font-size:29px;font-weight:800;margin-top:18px;letter-spacing:-1px}
+        .card-foot{font-size:9px;color:#7784a5;margin-top:7px}
+        .content-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;margin-bottom:17px}
+        .panel{padding:21px;min-width:0}
+        .panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:19px}
+        .panel-head h2{font-size:13px}
+        .panel-head p{font-size:10px;color:var(--muted);margin-top:5px}
+        .tag{font-size:9px;color:#cbbaff;background:#9365ff19;padding:7px 9px;border-radius:7px}
+        .chart{height:180px;display:flex;align-items:end;gap:13px;padding:12px 5px 0;border-bottom:1px solid var(--border);background:repeating-linear-gradient(to bottom,transparent 0,transparent 43px,#ffffff08 44px)}
+        .chart-col{flex:1;height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:8px}
+        .bar{width:min(35px,75%);border-radius:7px 7px 2px 2px;background:linear-gradient(180deg,#a98aff,#5541d2);box-shadow:0 0 15px #825bff22;transition:height .4s}
+        .day{font-size:9px;color:var(--muted);padding-bottom:9px}
+        .activity{display:flex;flex-direction:column}
+        .activity-row{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid var(--border)}
+        .activity-row:last-child{border:0}
+        .activity-symbol{width:32px;height:32px;border-radius:9px;background:#9365ff1c;display:grid;place-items:center;color:#c6b2ff}
+        .activity-info{min-width:0}
+        .activity-info strong{font-size:10px;display:block;overflow-wrap:anywhere}
+        .activity-info small{font-size:9px;color:var(--muted);display:block;margin-top:5px}
+        .quick{display:flex;align-items:center;justify-content:space-between;gap:15px}
+        .primary{
+            border:0;color:white;background:linear-gradient(110deg,#9865ff,#5268ed);
+            padding:12px 17px;border-radius:9px;font-size:11px;font-weight:700;
+            box-shadow:0 6px 22px #7857ed25;transition:.2s
+        }
+        .primary:hover{transform:translateY(-2px);filter:brightness(1.13)}
+        .secondary{background:#ffffff08;border:1px solid var(--border);color:#d9d8eb;padding:10px 13px;border-radius:9px;font-size:10px}
+        .section-title{font-size:22px;letter-spacing:-.7px}
+        .section-sub{font-size:11px;color:var(--muted);margin:8px 0 22px}
+        .search-box{padding:20px;background:var(--panel);border:1px solid var(--border);border-radius:14px}
+        .search-input{
+            width:100%;background:#090e1d;border:1px solid var(--border);
+            border-radius:10px;padding:16px;color:white;outline:none;font-size:12px
+        }
+        .search-input:focus{border-color:var(--purple)}
+        .search-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px}
+        .search-hint{font-size:9px;color:var(--muted)}
+        .result{display:none;margin-top:17px;padding:19px;background:#131b30;border:1px solid #9365ff40;border-radius:12px}
+        .result h3{font-size:12px;color:#c6b2ff;margin-bottom:12px}
+        .result p{font-size:11px;color:#d6d9e8;line-height:1.8;white-space:pre-wrap}
+        .docs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+        .doc{
+            background:linear-gradient(145deg,#151d34,#101629);
+            border:1px solid var(--border);border-radius:13px;padding:18px;
+            transition:.2s;cursor:pointer
+        }
+        .doc:hover{transform:translateY(-3px);border-color:#9365ff77}
+        .doc-icon{width:42px;height:45px;border-radius:10px;background:#f0525218;color:#ff8888;display:grid;place-items:center;font-size:11px;font-weight:800;margin-bottom:17px}
+        .doc h3{font-size:12px;margin-bottom:8px}
+        .doc p{font-size:10px;color:var(--muted);line-height:1.7}
+        .doc-meta{font-size:9px;color:#a994ed;margin-top:14px}
+        .readonly{font-size:9px;color:#9ca9c7;margin-top:12px}
+        .history-list{display:flex;flex-direction:column}
+        .history-item{padding:14px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:12px}
+        .history-item:last-child{border:0}
+        .history-item strong{font-size:11px}
+        .history-item small{font-size:9px;color:var(--muted);display:block;margin-top:5px}
+        .modal{
+            display:none;position:fixed;inset:0;background:#02040bdc;
+            z-index:30;align-items:center;justify-content:center;padding:20px
+        }
+        .modal-box{
+            max-width:650px;width:100%;max-height:85vh;overflow:auto;
+            background:#121a30;border:1px solid #9365ff55;border-radius:16px;padding:24px;
+            box-shadow:0 20px 80px #0009
+        }
+        .modal-head{display:flex;justify-content:space-between;gap:15px;align-items:center;margin-bottom:18px}
+        .modal-head h2{font-size:16px}
+        .close{background:#ffffff10;border:0;color:white;border-radius:8px;padding:8px 11px}
+        .modal-text{font-size:11px;line-height:1.9;color:#cbd2e6;white-space:pre-wrap}
+        .footer{text-align:center;color:#58617e;font-size:9px;padding-top:28px}
+        @media(max-width:1050px){.stats{grid-template-columns:repeat(2,1fr)}.docs{grid-template-columns:repeat(2,1fr)}}
+        @media(max-width:800px){.content-grid{grid-template-columns:1fr}.main{padding:24px 20px}}
+        @media(max-width:600px){
+            .sidebar{width:65px;padding:20px 7px}
+            .brand{padding:0 4px 30px}.brand strong,.nav-title,.nav-item span:not(.nav-icon),.demo-label,.profile>div:last-child{display:none}
+            .nav-item{justify-content:center;padding:13px 5px}
+            .main{margin-left:65px;width:calc(100% - 65px);padding:20px 13px}
+            .stats{grid-template-columns:1fr 1fr;gap:9px}
+            .card{padding:13px}.number{font-size:23px}
+            .welcome{align-items:flex-start;flex-direction:column}
+            .topbar{align-items:flex-start;gap:8px}.live{font-size:0}.live-dot{margin:0}
+            .docs{grid-template-columns:1fr}.search-actions{align-items:flex-start;flex-direction:column}
+            .quick{align-items:flex-start;flex-direction:column}
+        }
+    </style>
+</head>
+
+<body>
+<div class="app">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="logo">N</div>
+            <strong>Nexus<span>AI</span></strong>
+        </div>
+
+        <div class="demo-label">◉ AMBIENTE DEMONSTRATIVO</div>
+        <div class="nav-title">WORKSPACE</div>
+
+        <div class="nav-item active" onclick="abrir('dashboard',this)"><span class="nav-icon">▦</span><span>Visão geral</span></div>
+        <div class="nav-item" onclick="abrir('pesquisa',this)"><span class="nav-icon">✧</span><span>Pesquisa inteligente</span></div>
+        <div class="nav-item" onclick="abrir('documentos',this)"><span class="nav-icon">▤</span><span>Documentos</span></div>
+        <div class="nav-item" onclick="abrir('historico',this)"><span class="nav-icon">◷</span><span>Histórico</span></div>
+
+        <div class="sidebar-bottom">
+            <div class="profile">
+                <div class="avatar">N</div>
+                <div><strong style="font-size:11px">Visitante</strong><small>Conta demonstrativa</small></div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <div class="breadcrumb">NexusAI / <strong id="breadcrumb">Visão geral</strong></div>
+            <div class="top-actions">
+                <div class="live"><span class="live-dot"></span> DEMO ONLINE</div>
+                <a class="exit" href="/login.html">Sair da demonstração ↗</a>
+            </div>
+        </header>
+
+        <section class="page active" id="page-dashboard">
+            <div class="welcome">
+                <div>
+                    <h1>Intelligent Workspace</h1>
+                    <p class="subtitle">Uma nova forma de explorar informações documentais.</p>
+                </div>
+                <div class="date" id="today"></div>
+            </div>
+
+            <div class="stats">
+                <div class="card"><div class="card-top">Documentos disponíveis <span class="card-icon">▤</span></div><div class="number">12</div><div class="card-foot">Biblioteca demonstrativa</div></div>
+                <div class="card"><div class="card-top">Pesquisas realizadas <span class="card-icon">⌕</span></div><div class="number">248</div><div class="card-foot">Dados fictícios de exemplo</div></div>
+                <div class="card"><div class="card-top">Precisão ilustrativa <span class="card-icon">✧</span></div><div class="number">98<span style="font-size:16px">%</span></div><div class="card-foot">Indicador visual fictício</div></div>
+                <div class="card"><div class="card-top">Tempo de resposta <span class="card-icon">ϟ</span></div><div class="number">0.8<span style="font-size:15px">s</span></div><div class="card-foot">Exemplo de experiência</div></div>
+            </div>
+
+            <div class="content-grid">
+                <div class="panel">
+                    <div class="panel-head"><div><h2>Volume de pesquisas</h2><p>Atividade semanal demonstrativa</p></div><span class="tag">ÚLTIMOS 7 DIAS</span></div>
+                    <div class="chart" id="chart"></div>
+                </div>
+                <div class="panel">
+                    <div class="panel-head"><div><h2>Atividade recente</h2><p>Exemplos de consultas</p></div><span class="tag">LIVE DEMO</span></div>
+                    <div class="activity" id="activities"></div>
+                </div>
+            </div>
+
+            <div class="panel quick">
+                <div><h2 style="font-size:14px">Explore a pesquisa documental</h2><p class="subtitle">Encontre informações em uma biblioteca de documentos fictícios.</p></div>
+                <button class="primary" onclick="abrir('pesquisa')">✧ Experimentar pesquisa</button>
+            </div>
+        </section>
+
+        <section class="page" id="page-pesquisa">
+            <h1 class="section-title">Pesquisa inteligente</h1>
+            <p class="section-sub">Experimente localizar informações em documentos de exemplo.</p>
+
+            <div class="search-box">
+                <div style="font-size:12px;font-weight:700;margin-bottom:13px">✧ NexusAI Document Intelligence</div>
+                <input class="search-input" id="query" placeholder="Ex.: Qual é o prazo para pagamento?">
+                <div class="search-actions">
+                    <span class="search-hint">Pesquise por palavras-chave nos documentos demonstrativos.</span>
+                    <button class="primary" onclick="pesquisar()">⌕ Executar pesquisa</button>
+                </div>
+            </div>
+            <div class="result" id="result"><h3>✧ RESULTADOS ENCONTRADOS</h3><p id="resultText"></p></div>
+        </section>
+
+        <section class="page" id="page-documentos">
+            <h1 class="section-title">Biblioteca documental</h1>
+            <p class="section-sub">Explore arquivos de exemplo e visualize o conteúdo disponível.</p>
+            <div class="docs" id="docs"></div>
+            <p class="readonly">🔒 Ambiente somente leitura · Nenhum documento real é alterado.</p>
+        </section>
+
+        <section class="page" id="page-historico">
+            <h1 class="section-title">Histórico de pesquisas</h1>
+            <p class="section-sub">Exemplos de consultas registradas no ambiente demonstrativo.</p>
+            <div class="panel"><div class="history-list" id="history"></div></div>
+        </section>
+
+        <div class="footer">NexusAI · Intelligent Document Workspace · Demonstração independente com dados fictícios</div>
+    </main>
+</div>
+
+<div class="modal" id="modal" onclick="fecharFora(event)">
+    <div class="modal-box">
+        <div class="modal-head"><h2 id="modalTitle">Documento</h2><button class="close" onclick="fechar()">✕</button></div>
+        <p class="modal-text" id="modalText"></p>
+    </div>
+</div>
+
+<script>
+    const documentos = [
+        {
+            nome:"Manual de Atendimento ao Cliente",
+            tipo:"Atendimento",
+            texto:"MANUAL DE ATENDIMENTO AO CLIENTE\n\nO atendimento ao cliente deve ser realizado de segunda a sexta-feira, das 8h às 17h.\n\nO prazo de resposta para solicitações é de até 2 dias úteis. Toda solicitação deve ser registrada no sistema interno e direcionada ao setor responsável.\n\nA equipe deve manter comunicação clara, cordial e objetiva. Casos urgentes devem ser encaminhados imediatamente à supervisão."
+        },
+        {
+            nome:"Política Financeira e Pagamentos",
+            tipo:"Financeiro",
+            texto:"POLÍTICA FINANCEIRA\n\nOs pagamentos devem ser realizados até o dia 10 de cada mês.\n\nEm caso de atraso, o cliente deve entrar em contato com o setor financeiro para verificar as condições de regularização.\n\nOs comprovantes devem ser armazenados no sistema. Solicitações de segunda via podem ser atendidas pelo departamento financeiro em até um dia útil."
+        },
+        {
+            nome:"Manual de Recursos Humanos",
+            tipo:"Recursos Humanos",
+            texto:"MANUAL DE RECURSOS HUMANOS\n\nOs colaboradores possuem direito a férias conforme a legislação trabalhista.\n\nAs solicitações devem ser encaminhadas ao departamento de Recursos Humanos com antecedência.\n\nO setor também é responsável por orientar os colaboradores sobre benefícios, treinamentos, integração e procedimentos internos."
+        },
+        {
+            nome:"Política de Segurança da Informação",
+            tipo:"Segurança",
+            texto:"POLÍTICA DE SEGURANÇA DA INFORMAÇÃO\n\nAs informações corporativas devem ser acessadas somente por pessoas autorizadas.\n\nAs senhas devem ser individuais e não podem ser compartilhadas.\n\nDocumentos confidenciais devem ser armazenados em ambientes protegidos. Incidentes devem ser comunicados imediatamente ao setor responsável."
+        },
+        {
+            nome:"Procedimentos Operacionais",
+            tipo:"Operações",
+            texto:"PROCEDIMENTOS OPERACIONAIS\n\nAs atividades operacionais devem seguir os procedimentos documentados.\n\nCada etapa precisa ser registrada para permitir rastreabilidade e acompanhamento.\n\nDúvidas devem ser encaminhadas ao responsável pelo processo."
+        },
+        {
+            nome:"Guia de Benefícios Corporativos",
+            tipo:"Benefícios",
+            texto:"GUIA DE BENEFÍCIOS\n\nA empresa oferece benefícios conforme as regras internas e os contratos vigentes.\n\nInformações sobre vale-alimentação, assistência médica e demais benefícios podem ser consultadas junto ao departamento de Recursos Humanos."
+        }
+    ];
+
+    const historicoDemo = [
+        ["Qual é o prazo para pagamento?","Hoje · 10:42"],
+        ["Como funciona o atendimento ao cliente?","Hoje · 09:18"],
+        ["Quais são as regras de segurança?","Ontem · 16:35"],
+        ["Como solicitar férias?","Ontem · 14:12"],
+        ["Qual é o prazo de resposta?","Ontem · 11:07"]
+    ];
+
+    function abrir(pagina,elemento){
+        document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+        document.getElementById("page-"+pagina).classList.add("active");
+        document.querySelectorAll(".nav-item").forEach(n=>n.classList.remove("active"));
+        if(elemento) elemento.classList.add("active");
+        else {
+            const item=[...document.querySelectorAll(".nav-item")].find(n=>n.textContent.toLowerCase().includes(pagina==="dashboard"?"visão geral":pagina));
+            if(item)item.classList.add("active");
+        }
+        const nomes={dashboard:"Visão geral",pesquisa:"Pesquisa inteligente",documentos:"Documentos",historico:"Histórico"};
+        document.getElementById("breadcrumb").textContent=nomes[pagina];
+    }
+
+    function renderizarGrafico(){
+        const valores=[5,8,6,12,9,15,11];
+        const dias=["SEG","TER","QUA","QUI","SEX","SÁB","DOM"];
+        const chart=document.getElementById("chart");
+        chart.innerHTML="";
+        valores.forEach((v,i)=>{
+            const col=document.createElement("div");
+            col.className="chart-col";
+            const bar=document.createElement("div");
+            bar.className="bar";
+            bar.style.height=(v/15*125)+"px";
+            bar.title=v+" pesquisas demonstrativas";
+            const day=document.createElement("div");
+            day.className="day";
+            day.textContent=dias[i];
+            col.append(bar,day);
+            chart.appendChild(col);
+        });
+    }
+
+    function renderizarAtividades(){
+        const el=document.getElementById("activities");
+        el.innerHTML="";
+        historicoDemo.slice(0,4).forEach(item=>{
+            const row=document.createElement("div");
+            row.className="activity-row";
+            const icon=document.createElement("div");
+            icon.className="activity-symbol";
+            icon.textContent="⌕";
+            const info=document.createElement("div");
+            info.className="activity-info";
+            const title=document.createElement("strong");
+            title.textContent=item[0];
+            const date=document.createElement("small");
+            date.textContent=item[1];
+            info.append(title,date);
+            row.append(icon,info);
+            el.appendChild(row);
+        });
+    }
+
+    function renderizarDocumentos(){
+        const el=document.getElementById("docs");
+        el.innerHTML="";
+        documentos.forEach((doc,index)=>{
+            const card=document.createElement("div");
+            card.className="doc";
+            card.onclick=()=>abrirDocumento(index);
+            const icon=document.createElement("div");
+            icon.className="doc-icon";
+            icon.textContent="PDF";
+            const title=document.createElement("h3");
+            title.textContent=doc.nome;
+            const desc=document.createElement("p");
+            desc.textContent="Documento demonstrativo com informações sobre "+doc.tipo.toLowerCase()+".";
+            const meta=document.createElement("div");
+            meta.className="doc-meta";
+            meta.textContent="EXEMPLO · VISUALIZAR CONTEÚDO →";
+            card.append(icon,title,desc,meta);
+            el.appendChild(card);
+        });
+    }
+
+    function renderizarHistorico(){
+        const el=document.getElementById("history");
+        el.innerHTML="";
+        historicoDemo.forEach(item=>{
+            const row=document.createElement("div");
+            row.className="history-item";
+            const info=document.createElement("div");
+            const title=document.createElement("strong");
+            title.textContent=item[0];
+            const small=document.createElement("small");
+            small.textContent="Pesquisa demonstrativa";
+            info.append(title,small);
+            const date=document.createElement("small");
+            date.textContent=item[1];
+            row.append(info,date);
+            el.appendChild(row);
+        });
+    }
+
+    function pesquisar(){
+        const pergunta=document.getElementById("query").value.trim();
+        const result=document.getElementById("result");
+        const text=document.getElementById("resultText");
+        if(!pergunta){alert("Digite uma pergunta para pesquisar.");return;}
+
+        const palavras=pergunta.toLowerCase().split(/\s+/).filter(p=>p.length>2);
+        const encontrados=documentos.map(doc=>{
+            const conteudo=(doc.nome+" "+doc.texto).toLowerCase();
+            const pontos=palavras.filter(p=>conteudo.includes(p)).length;
+            return {doc,pontos};
+        }).filter(item=>item.pontos>0).sort((a,b)=>b.pontos-a.pontos);
+
+        result.style.display="block";
+        if(!encontrados.length){
+            text.textContent="Não foram encontrados trechos relacionados nos documentos demonstrativos. Experimente pesquisar por pagamento, atendimento, férias, segurança ou benefícios.";
+            return;
+        }
+
+        text.textContent=encontrados.map(item=>{
+            const doc=item.doc;
+            const posicoes=palavras.map(p=>doc.texto.toLowerCase().indexOf(p)).filter(p=>p>=0);
+            const pos=posicoes.length?Math.min(...posicoes):0;
+            const inicio=Math.max(0,pos-80);
+            const fim=Math.min(doc.texto.length,pos+220);
+            return "DOCUMENTO: "+doc.nome+"\n\n"+doc.texto.substring(inicio,fim)+"\n\nRelevância demonstrativa: "+item.pontos+" correspondência(s)";
+        }).join("\n\n────────────────────────\n\n");
+
+        historicoDemo.unshift([pergunta,"Agora · Demonstração"]);
+        renderizarHistorico();
+        renderizarAtividades();
+    }
+
+    function abrirDocumento(index){
+        const doc=documentos[index];
+        document.getElementById("modalTitle").textContent=doc.nome;
+        document.getElementById("modalText").textContent=doc.texto;
+        document.getElementById("modal").style.display="flex";
+    }
+    function fechar(){document.getElementById("modal").style.display="none";}
+    function fecharFora(event){if(event.target.id==="modal")fechar();}
+
+    document.getElementById("today").textContent=new Date().toLocaleDateString("pt-BR",{day:"2-digit",month:"long",year:"numeric"});
+    renderizarGrafico();
+    renderizarAtividades();
+    renderizarDocumentos();
+    renderizarHistorico();
+
+    document.getElementById("query").addEventListener("keydown",event=>{
+        if(event.key==="Enter"){event.preventDefault();pesquisar();}
+    });
+</script>
+</body>
+</html>
